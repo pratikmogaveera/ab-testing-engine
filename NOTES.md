@@ -58,6 +58,36 @@ If you used the same hash for both enrollment and variant, users near the bounda
 
 A/B tests are feature flags with analytics on top.
 
+## 2. Schema Design (Phase 1)
+
+### Tables
+
+| Table | Purpose |
+|-------|---------|
+| `experiments` | The test definition — key, status, traffic %, timestamps |
+| `variants` | The versions within an experiment — name, weight |
+| `events` | Append-only log of impressions and conversions |
+
+### Timestamp Handling
+
+Always use `{ withTimezone: true }` on Drizzle timestamp columns — maps to `TIMESTAMPTZ` in Postgres, which stores values in UTC internally. Plain `TIMESTAMP` has no timezone awareness and can cause subtle bugs across environments.
+
+### FK Delete Strategies
+
+| Relationship | Strategy | Reason |
+|---|---|---|
+| `variants → experiments` | `cascade` | Variants have no meaning without their experiment |
+| `events → experiments` | `restrict` | Events are the historical record — preserve them |
+| `events → variants` | `restrict` | Same reasoning — event data must not be wiped |
+
+### Soft Delete
+
+`experiments` has a `deleted_at` nullable timestamp instead of hard delete. Reason: `events` reference experiment and variant IDs — hard deleting an experiment would orphan all its historical event data. Soft delete preserves the full audit trail while hiding the experiment from active queries.
+
+### `$onUpdate` for `updated_at`
+
+Drizzle's `.$onUpdate(() => new Date())` automatically sets `updated_at` to the current timestamp on every update — no need to manually set it in service code.
+
 ---
 
 ## Q&A

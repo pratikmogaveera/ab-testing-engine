@@ -17,16 +17,16 @@ A backend service for running controlled experiments. The core idea: assign the 
 
 ```bash
 # Install dependencies
-npm install
+pnpm install
 
 # Set up environment
 cp .env.example .env
 
 # Run migrations
-npm run db:migrate
+pnpm db:migrate
 
 # Start development server
-npm run start:dev
+pnpm start:dev
 ```
 
 ## File Structure
@@ -36,6 +36,8 @@ ab-testing-engine/
 ├── src/
 │   ├── app.module.ts           — root module
 │   ├── main.ts                 — entry point
+│   ├── config/
+│   │   └── env.ts              — Zod env schema + validation
 │   ├── db/
 │   │   ├── schema.ts           — Drizzle schema (experiments, variants, events)
 │   │   └── index.ts            — DB connection

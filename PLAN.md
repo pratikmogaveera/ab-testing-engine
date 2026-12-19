@@ -4,7 +4,7 @@ Build a backend A/B testing engine that handles experiment management, determini
 
 ## Progress
 
-- [ ] Phase 1 — Project setup: NestJS scaffold, Drizzle, schema, migrations
+- [x] Phase 1 — Project setup: NestJS scaffold, Drizzle, schema, migrations
 - [ ] Phase 2 — Assignment endpoint: deterministic bucketing, two-step hashing
 - [ ] Phase 3 — Experiment CRUD + status transitions
 - [ ] Phase 4 — Event tracking: impressions + conversions
@@ -19,15 +19,16 @@ Build a backend A/B testing engine that handles experiment management, determini
 **Goal:** Scaffold NestJS project, configure Drizzle ORM, write schema, run migrations.
 
 **Tasks:**
-- `nest new .` with npm
-- Install `drizzle-orm`, `pg`, `drizzle-kit`, `@types/pg`, `@nestjs/config`
-- Write schema: `experiments`, `variants`, `events`, `api_keys`
+- `pnpm dlx @nestjs/cli new . --package-manager pnpm`
+- Install `drizzle-orm`, `pg`, `drizzle-kit`, `@types/pg`, `@nestjs/config`, `zod`
+- Set up env validation: `src/config/env.ts` with Zod schema, wire `ConfigModule` in `app.module.ts`
+- Write schema: `experiments`, `variants`, `events`
 - Configure `drizzle.config.ts`
 - Run first migration, verify tables exist in Postgres
 
-**Key Concepts:** Drizzle schema definition, migration workflow, NestJS module structure.
+**Key Concepts:** Drizzle schema definition, migration workflow, NestJS module structure, env validation with Zod.
 
-**Done when:** `npm run db:migrate` succeeds and all 4 tables exist in the database.
+**Done when:** `pnpm db:migrate` succeeds and all 3 tables exist in the database.
 
 ---
 

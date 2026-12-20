@@ -103,3 +103,54 @@ Postgres `CHECK` constraints apply per row. Enforcing that multiple rows in `var
 ### Why soft delete experiments?
 
 Event data (`events` table) references experiment and variant IDs. Hard deleting an experiment would orphan historical events or require cascading deletes. Soft delete preserves the full audit trail.
+---
+
+## 3. Assignment Endpoint (Phase 2)
+
+### Two-Step Hashing
+
+Assignment is stateless — no DB write, no lookup. Same `userId` + `experimentKey` always produces the same result via deterministic hashing.
+
+```ts
+// Step 1 — Enrollment check
+const enrollmentBucket = parseInt(hash(userId + key + 'enrollment').slice(0, 8), 16) % 100;
+const enrolled = enrollmentBucket < experiment.trafficPercentage;
+
+// Step 2 — Variant assignment (enrolled users only)
+const variantBucket = parseInt(hash(userId + key + 'variant').slice(0, 8), 16) % 100;
+// Map to variant using cumulative weights
+```
+
+### Why two separate hashes?
+
+Using the same hash for both enrollment and variant assignment would create correlation — users near the traffic % boundary would always land in the same variant, skewing the distribution. Separate salts (`"enrollment"` / `"variant"`) make the two decisions independent.
+
+### Cumulative Weight Mapping
+
+Walk through variants accumulating weights. Stop at the first variant where `variantBucket < cumulative`:
+
+```
+variants: [{ name: "control", weight: 50 }, { name: "treatment", weight: 50 }]
+variantBucket = 73
+
+control:   cumulative = 50  → 73 < 50? No
+treatment: cumulative = 100 → 73 < 100? Yes → treatment ✓
+```
+
+Use `for...of` with `break` — `forEach` has no `break`, causing the last matching variant to always win.
+
+### Error Handling
+
+| Situation | Response |
+|---|---|
+| Experiment not found | `404 Not Found` |
+| Experiment not `running` | `404 Not Found` |
+| Missing `userId` param | `400 Bad Request` |
+| Enrolled but no variant resolved (misconfigured weights) | `500 Internal Server Error` |
+| User outside traffic % | `{ enrolled: false, variant: null }` |
+
+`{ enrolled: false, variant: null }` is reserved for the legitimate "not in experiment" state only — not for errors.
+
+### Why `sha256` over murmurhash?
+
+Node's built-in `crypto.createHash('sha256')` — no extra dependency, deterministic across all platforms. First 8 hex chars parsed as base-16 give a 32-bit integer, `% 100` maps it to a 0–99 bucket.

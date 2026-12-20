@@ -1,0 +1,248 @@
+{
+  "info": {
+    "_postman_id": "8b99ac2b-8285-4c9c-8b1d-a89f2fd46648",
+    "name": "AB Testing Engine",
+    "description": "API collection for the ab-testing-engine. Variables: baseUrl (default: http://localhost:3000), experimentKey, userId, variantId. Folders mirror the API surface — one request per route.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "55149828",
+    "_collection_link": "https://go.postman.co/collection/55149828-8b99ac2b-8285-4c9c-8b1d-a89f2fd46648?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Assignment",
+      "item": [
+        {
+          "name": "Assign user to experiment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/experiments/{{experimentKey}}/assign?userId={{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experiments",
+                "{{experimentKey}}",
+                "assign"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Deterministic user bucketing. GET /experiments/:key/assign?userId=xxx returns { enrolled, variant }. Stateless — same userId + key always returns same variant."
+    },
+    {
+      "name": "Experiments",
+      "item": [
+        {
+          "name": "Create experiment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{experimentKey}}\",\n  \"name\": \"Button Color Test\",\n  \"description\": \"Red vs green CTA button\",\n  \"trafficPercentage\": 100,\n  \"variants\": [\n    { \"name\": \"control\", \"weight\": 50 },\n    { \"name\": \"treatment\", \"weight\": 50 }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/experiments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experiments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List experiments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/experiments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experiments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get experiment by key",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/experiments/{{experimentKey}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experiments",
+                "{{experimentKey}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update experiment status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"running\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/experiments/{{experimentKey}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experiments",
+                "{{experimentKey}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete experiment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/experiments/{{experimentKey}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experiments",
+                "{{experimentKey}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Experiment lifecycle management — create, list, get, update status, soft delete."
+    },
+    {
+      "name": "Events",
+      "item": [
+        {
+          "name": "Track event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"variantId\": \"{{variantId}}\",\n  \"eventType\": \"impression\",\n  \"metadata\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/experiments/{{experimentKey}}/track",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experiments",
+                "{{experimentKey}}",
+                "track"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Append-only event log. Track impressions (user saw the variant) and conversions (user completed the goal action)."
+    },
+    {
+      "name": "Results",
+      "item": [
+        {
+          "name": "Get experiment results",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/experiments/{{experimentKey}}/results",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "experiments",
+                "{{experimentKey}}",
+                "results"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Conversion analytics per variant. Includes impression count, conversion count, conversion rate, and statistical significance."
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "experimentKey",
+      "value": "button-color-test"
+    },
+    {
+      "key": "userId",
+      "value": "user-123"
+    },
+    {
+      "key": "variantId",
+      "value": "b1000000-0000-0000-0000-000000000001"
+    }
+  ]
+}

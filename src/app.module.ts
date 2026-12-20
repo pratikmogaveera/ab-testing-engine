@@ -4,6 +4,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { envSchema } from './config/env.js';
 import { DatabaseModule } from './db/database.module.js';
+import { AssignmentModule } from './assignment/assignment.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -11,6 +12,7 @@ import { DatabaseModule } from './db/database.module.js';
       validate: (config) => envSchema.parse(config),
     }),
     DatabaseModule,
+    AssignmentModule,
   ],
   controllers: [AppController],
   providers: [AppService],

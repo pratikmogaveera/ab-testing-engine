@@ -12,7 +12,9 @@ export const experimentsTable = pgTable('experiments', {
   key: text('key').unique().notNull(),
   name: text('name').notNull(),
   description: text('description'),
-  status: text('status').notNull().default('draft'),
+  status: text('status', { enum: ['draft', 'running', 'paused', 'concluded'] })
+    .notNull()
+    .default('draft'),
   trafficPercentage: integer('traffic_percentage').notNull().default(100),
   createdAt: timestamp('created_at', { withTimezone: true })
     .notNull()
@@ -43,7 +45,9 @@ export const eventsTable = pgTable('events', {
     .notNull()
     .references(() => variantsTable.id, { onDelete: 'restrict' }),
   userId: text('user_id').notNull(),
-  eventType: text('event_type').notNull(),
+  eventType: text('event_type', {
+    enum: ['impression', 'conversion', 'custom'],
+  }).notNull(),
   metadata: jsonb('metadata'),
   occurredAt: timestamp('occurred_at', { withTimezone: true })
     .notNull()

@@ -154,3 +154,95 @@ Use `for...of` with `break` — `forEach` has no `break`, causing the last match
 ### Why `sha256` over murmurhash?
 
 Node's built-in `crypto.createHash('sha256')` — no extra dependency, deterministic across all platforms. First 8 hex chars parsed as base-16 give a 32-bit integer, `% 100` maps it to a 0–99 bucket.
+
+---
+
+## 4. Experiment CRUD — Create (Phase 3)
+
+### Zod DTO Design
+
+Validation lives in a Zod schema, not in the service. Two schemas — one for variants, one for the experiment:
+
+```ts
+const CreateExperimentVariantDTO = z.object({
+  name: z.string(),
+  description: z.string().optional(),
+  weight: z.int().min(1).max(99),  // max 99 — a single variant can't take 100% (not an A/B test)
+});
+
+const CreateExperimentDTO = z.object({
+  key: z.string(),
+  name: z.string(),
+  trafficPercentage: z.int().min(1).max(100),
+  variants: z.array(CreateExperimentVariantDTO)
+    .min(2)                          // A/B test requires at least 2 variants
+    .refine(sum === 100, { error: 'Variant weights must sum to 100' }),
+});
+```
+
+### ZodValidationPipe
+
+A reusable NestJS pipe that validates any request body against a Zod schema:
+
+```ts
+@Injectable()
+export class ZodValidationPipe implements PipeTransform {
+  constructor(private schema: z.ZodType) {}
+  transform(value: unknown) {
+    const result = z.safeParse(this.schema, value);
+    if (!result.success) throw new BadRequestException(result.error.issues);
+    return result.data;
+  }
+}
+```
+
+Used at the route level: `@Body(new ZodValidationPipe(CreateExperimentDTO))` — controller receives already-validated, typed data.
+
+`result.error.issues` gives a structured array. `result.error.message` returns a stringified JSON — avoid it.
+
+### Transaction for Experiment + Variants
+
+Experiment and variants are created in a single transaction. If variants insert fails, the experiment insert rolls back — no partial state:
+
+```ts
+return await db.transaction(async (tx) => {
+  const [experiment] = await tx.insert(experimentsTable).values({...}).returning();
+  await Promise.all(dto.variants.map(v => tx.insert(variantsTable).values({...})));
+  return experiment;
+});
+```
+
+`.returning()` gives back the inserted row (including generated `id`) within the transaction — no need to commit first.
+
+`Promise.all` with `.map()` for parallel inserts. The `.map()` callback must use implicit return (no `{}` braces) or explicit `return` — otherwise `Promise.all` receives `[undefined, ...]` and inserts are fire-and-forget.
+
+### Postgres Error Codes
+
+Catch specific Postgres errors using `DatabaseError` from `pg`:
+
+```ts
+import { DatabaseError } from 'pg';
+
+} catch (error) {
+  if (error instanceof DatabaseError && error.code === '23505')
+    throw new ConflictException(`Key already exists`);
+  throw error;
+}
+```
+
+| Code | Meaning |
+|---|---|
+| `23505` | Unique constraint violation |
+| `23503` | Foreign key violation |
+| `23502` | Not null violation |
+
+### State Machine
+
+Experiments have a fixed set of allowed status transitions:
+
+```
+draft → running → paused → running → concluded
+                         ↘ concluded
+```
+
+Enforced in the service via a transition map — invalid transitions throw `BadRequestException`. Terminal state: `concluded` (no transitions out).

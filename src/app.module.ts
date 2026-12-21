@@ -5,6 +5,7 @@ import { AppService } from './app.service.js';
 import { envSchema } from './config/env.js';
 import { DatabaseModule } from './db/database.module.js';
 import { AssignmentModule } from './assignment/assignment.module.js';
+import { ExperimentsModule } from './experiments/experiments.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -13,6 +14,7 @@ import { AssignmentModule } from './assignment/assignment.module.js';
     }),
     DatabaseModule,
     AssignmentModule,
+    ExperimentsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

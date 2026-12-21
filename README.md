@@ -40,14 +40,27 @@ ab-testing-engine/
 │   │   └── env.ts              — Zod env schema + validation
 │   ├── db/
 │   │   ├── schema.ts           — Drizzle schema (experiments, variants, events)
-│   │   └── index.ts            — DB connection
+│   │   ├── database.module.ts  — global DB module
+│   │   └── database.service.ts — Drizzle connection via pg
+│   ├── pipes/
+│   │   └── zod-validation-pipe.ts — reusable Zod validation pipe
 │   ├── experiments/            — experiment CRUD + status transitions
+│   │   ├── experiments.module.ts
+│   │   ├── experiments.controller.ts
+│   │   ├── experiments.service.ts
+│   │   └── experiments.dto.ts  — Zod DTOs for create/update
 │   ├── assignment/             — deterministic bucketing logic
-│   ├── events/                 — impression + conversion tracking
-│   └── results/                — conversion rates + statistical significance
+│   │   ├── assignment.module.ts
+│   │   ├── assignment.controller.ts
+│   │   └── assignment.service.ts
+│   ├── lib/
+│   │   └── helpers.ts          — generateHash utility
+│   ├── events/                 — impression + conversion tracking (Phase 4)
+│   └── results/                — conversion rates + significance (Phase 5)
 ├── drizzle/                    — migration files
-├── drizzle.config.ts           — Drizzle config
+├── drizzle.config.ts           — Drizzle kit config
 ├── .env.example                — environment variable template
+├── AB Testing Engine.postman_collection.json — Postman collection
 ├── PLAN.md                     — build roadmap
 └── NOTES.md                    — concepts and learnings
 ```

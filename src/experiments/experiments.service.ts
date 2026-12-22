@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   Logger,
@@ -8,7 +9,10 @@ import { and, eq, isNull } from 'drizzle-orm';
 import { DatabaseError } from 'pg';
 import { DatabaseService } from '../db/database.service.js';
 import { experimentsTable, variantsTable } from '../db/schema.js';
-import { CreateExperimentDTOType } from './experiments.dto.js';
+import {
+  CreateExperimentDTOType,
+  UpdateExperimentDTOType,
+} from './experiments.dto.js';
 
 @Injectable()
 export class ExperimentsService {
@@ -72,5 +76,28 @@ export class ExperimentsService {
       }
       throw error;
     }
+  }
+
+  async update(key: string, dto: UpdateExperimentDTOType) {
+    if (!dto.name && dto.description === undefined && !dto.trafficPercentage) {
+      throw new BadRequestException('No fields provided to update');
+    }
+    const [result] = await this.databaseService.db
+      .update(experimentsTable)
+      .set({
+        ...(dto.name && { name: dto.name }),
+        ...(dto.description !== undefined && { description: dto.description }),
+        ...(dto.trafficPercentage && {
+          trafficPercentage: dto.trafficPercentage,
+        }),
+      })
+      .where(
+        and(isNull(experimentsTable.deletedAt), eq(experimentsTable.key, key)),
+      )
+      .returning();
+
+    if (!result) throw new NotFoundException('Experiment not found');
+
+    return result;
   }
 }

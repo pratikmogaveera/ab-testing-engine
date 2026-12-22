@@ -30,8 +30,34 @@
     },
     {
       "name": "Experiments",
-      "description": "Experiment lifecycle management. POST /experiments creates an experiment with variants in a single transaction.",
+      "description": "Experiment lifecycle management — create, list, get by key, update details.",
       "item": [
+        {
+          "name": "List experiments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/experiments",
+              "host": ["{{baseUrl}}"],
+              "path": ["experiments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get experiment by key",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/experiments/{{experimentKey}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["experiments", "{{experimentKey}}"]
+            }
+          },
+          "response": []
+        },
         {
           "name": "Create experiment",
           "request": {
@@ -46,6 +72,24 @@
               "raw": "{{baseUrl}}/experiments",
               "host": ["{{baseUrl}}"],
               "path": ["experiments"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update experiment",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"description\": \"Updated description\",\n  \"trafficPercentage\": 50\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/experiments/{{experimentKey}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["experiments", "{{experimentKey}}"]
             }
           },
           "response": []

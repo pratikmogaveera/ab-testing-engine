@@ -20,4 +20,11 @@ export const CreateExperimentDTO = z.object({
     ),
 });
 
+export const UpdateExperimentDTO = z.object({
+  name: z.string().min(1).optional(),
+  description: z.string().optional(),
+  trafficPercentage: z.int().min(1).max(100).optional(),
+});
+
 export type CreateExperimentDTOType = z.infer<typeof CreateExperimentDTO>;
+export type UpdateExperimentDTOType = z.infer<typeof UpdateExperimentDTO>;

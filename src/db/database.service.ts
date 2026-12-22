@@ -9,7 +9,7 @@ export class DatabaseService implements OnModuleInit {
   private logger = new Logger('DatabaseService');
   constructor(private config: ConfigService) {}
 
-  public db!: ReturnType<typeof drizzle>;
+  public db!: ReturnType<typeof drizzle<typeof schema>>;
 
   onModuleInit() {
     this.db = drizzle(

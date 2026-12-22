@@ -1,3 +1,4 @@
+import { relations } from 'drizzle-orm';
 import {
   integer,
   jsonb,
@@ -53,3 +54,16 @@ export const eventsTable = pgTable('events', {
     .notNull()
     .defaultNow(),
 });
+
+// Relations
+
+export const experimentsRelations = relations(experimentsTable, ({ many }) => ({
+  variants: many(variantsTable),
+}));
+
+export const variantsRelations = relations(variantsTable, ({ one }) => ({
+  experiments: one(experimentsTable, {
+    fields: [variantsTable.experimentId],
+    references: [experimentsTable.id],
+  }),
+}));

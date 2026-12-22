@@ -1,13 +1,40 @@
-import { ConflictException, Injectable, Logger } from '@nestjs/common';
-import { DatabaseService } from '../db/database.service.js';
-import { CreateExperimentDTOType } from './experiments.dto.js';
-import { experimentsTable, variantsTable } from '../db/schema.js';
+import {
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { and, eq, isNull } from 'drizzle-orm';
 import { DatabaseError } from 'pg';
+import { DatabaseService } from '../db/database.service.js';
+import { experimentsTable, variantsTable } from '../db/schema.js';
+import { CreateExperimentDTOType } from './experiments.dto.js';
 
 @Injectable()
 export class ExperimentsService {
   private logger = new Logger('ExperimentsService');
   constructor(private databaseService: DatabaseService) {}
+
+  async get() {
+    return await this.databaseService.db.query.experimentsTable.findMany({
+      with: { variants: true },
+      where: isNull(experimentsTable.deletedAt),
+    });
+  }
+
+  async getByKey(key: string) {
+    const experiment =
+      await this.databaseService.db.query.experimentsTable.findFirst({
+        with: { variants: true },
+        where: and(
+          eq(experimentsTable.key, key),
+          isNull(experimentsTable.deletedAt),
+        ),
+      });
+
+    if (!experiment) throw new NotFoundException('Experiment not found');
+    return experiment;
+  }
 
   async create(dto: CreateExperimentDTOType) {
     try {
@@ -37,7 +64,8 @@ export class ExperimentsService {
         return experiment;
       });
     } catch (error) {
-      if (error instanceof DatabaseError && error.code === '23505') {
+      const cause = (error as any)?.cause;
+      if (cause instanceof DatabaseError && cause.code === '23505') {
         throw new ConflictException(
           `Experiment key '${dto.key}' already exists`,
         );

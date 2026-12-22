@@ -301,3 +301,33 @@ error (DrizzleQueryError)
   └── cause (DatabaseError)
         └── code: '23505'
 ```
+
+---
+
+## 6. Status Transitions (Phase 3 continued)
+
+### State Machine
+
+Experiments follow a strict transition map defined in `src/lib/helpers.ts`:
+
+| Current | Allowed next states |
+|---|---|
+| `draft` | `running`, `concluded` |
+| `running` | `paused`, `concluded` |
+| `paused` | `running`, `concluded` |
+| `concluded` | — (terminal) |
+
+`concluded` is a terminal state. The state machine uses `['no-next-state-available']` as a TypeScript workaround to avoid `never[]` inference — at runtime `dto.status` can never match that string, so the check always fails for concluded experiments.
+
+### Implementation Pattern
+
+1. Fetch current experiment (need current status to validate transition)
+2. Check `stateMachine[currentStatus].includes(requestedStatus)` — if false, throw `BadRequestException`
+3. Update status in DB
+4. Return updated experiment
+
+The state machine is a plain object constant — no library needed.
+
+### DTO Enum
+
+`ExperimentStatusChangeDTO` uses `z.enum(['running', 'paused', 'concluded'])` — `draft` is excluded since you can never transition TO draft. It's only set at creation.

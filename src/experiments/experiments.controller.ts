@@ -2,8 +2,10 @@ import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { ZodValidationPipe } from '../pipes/zod-validation-pipe.js';
 import {
   CreateExperimentDTO,
+  ExperimentStatusChangeDTO,
   UpdateExperimentDTO,
   type CreateExperimentDTOType,
+  type ExperimentStatusChangeDTOType,
   type UpdateExperimentDTOType,
 } from './experiments.dto.js';
 import { ExperimentsService } from './experiments.service.js';
@@ -37,5 +39,14 @@ export class ExperimentsController {
     dto: UpdateExperimentDTOType,
   ) {
     return await this.experimentsService.update(key, dto);
+  }
+
+  @Patch('/:key/status')
+  async statusChange(
+    @Param('key') key: string,
+    @Body(new ZodValidationPipe(ExperimentStatusChangeDTO))
+    dto: ExperimentStatusChangeDTOType,
+  ) {
+    return await this.experimentsService.statusChange(key, dto);
   }
 }

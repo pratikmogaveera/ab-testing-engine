@@ -26,5 +26,12 @@ export const UpdateExperimentDTO = z.object({
   trafficPercentage: z.int().min(1).max(100).optional(),
 });
 
+export const ExperimentStatusChangeDTO = z.object({
+  status: z.enum(['running', 'paused', 'concluded']),
+});
+
 export type CreateExperimentDTOType = z.infer<typeof CreateExperimentDTO>;
+export type ExperimentStatusChangeDTOType = z.infer<
+  typeof ExperimentStatusChangeDTO
+>;
 export type UpdateExperimentDTOType = z.infer<typeof UpdateExperimentDTO>;

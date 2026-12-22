@@ -11,8 +11,10 @@ import { DatabaseService } from '../db/database.service.js';
 import { experimentsTable, variantsTable } from '../db/schema.js';
 import {
   CreateExperimentDTOType,
+  ExperimentStatusChangeDTOType,
   UpdateExperimentDTOType,
 } from './experiments.dto.js';
+import { EXPERIMENT_STATUS_STATE_MACHINE_MASTER } from '../lib/helpers.js';
 
 @Injectable()
 export class ExperimentsService {
@@ -99,5 +101,37 @@ export class ExperimentsService {
     if (!result) throw new NotFoundException('Experiment not found');
 
     return result;
+  }
+
+  async statusChange(key: string, dto: ExperimentStatusChangeDTOType) {
+    const experiment =
+      await this.databaseService.db.query.experimentsTable.findFirst({
+        where: and(
+          eq(experimentsTable.key, key),
+          isNull(experimentsTable.deletedAt),
+        ),
+      });
+
+    if (!experiment) throw new NotFoundException('Experiment not found');
+
+    if (
+      EXPERIMENT_STATUS_STATE_MACHINE_MASTER[experiment.status].includes(
+        dto.status,
+      )
+    ) {
+      const [result] = await this.databaseService.db
+        .update(experimentsTable)
+        .set({
+          status: dto.status,
+        })
+        .where(eq(experimentsTable.key, key))
+        .returning();
+
+      return result;
+    } else {
+      throw new BadRequestException(
+        `Updating status from ${experiment.status} to ${dto.status} is not valid.`,
+      );
+    }
   }
 }

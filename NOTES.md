@@ -246,3 +246,58 @@ draft → running → paused → running → concluded
 ```
 
 Enforced in the service via a transition map — invalid transitions throw `BadRequestException`. Terminal state: `concluded` (no transitions out).
+
+---
+
+## 5. Experiment CRUD — GET + UPDATE (Phase 3 continued)
+
+### Drizzle Relations (v0.45)
+
+Relations are defined using the `relations` function (not `defineRelations` — that's a newer RC API not available in v0.45). Relations live in `schema.ts` alongside the table definitions and are included in the schema export passed to `drizzle()`.
+
+Two types:
+- `many()` — one-to-many (experiment has many variants)
+- `one()` with `fields` and `references` — many-to-one (variant belongs to experiment)
+
+Relations don't affect the DB schema — they're application-level only. Foreign keys handle the DB constraint.
+
+### Relational Query API
+
+Once relations are defined and schema is passed to `drizzle({ schema })`, the relational query API becomes available:
+
+- `db.query.experimentsTable.findMany({ with: { variants: true } })` — returns `[{ ...experiment, variants: [...] }]`
+- `db.query.experimentsTable.findFirst({ ... })` — returns a single object or `undefined`
+
+`with` is explicit — relations are only loaded when you ask for them. Without `with: { variants: true }`, variants are not included.
+
+`findFirst` vs `findMany` — use `findFirst` for single-record lookups. It returns the object directly (not an array), so no destructuring needed.
+
+### Soft-Delete Filter
+
+All read and update queries must filter deleted experiments using `isNull(experimentsTable.deletedAt)`. Without it, deleted experiments appear in results.
+
+### Update Endpoint Patterns
+
+**Conditional spread for partial updates:**
+
+Only update fields that are provided. Two different checks depending on the field:
+- For fields that can be cleared (like `description`): use `!== undefined` — otherwise sending `""` or `null` would be skipped by a falsy check
+- For fields that can't be empty (like `name` with `min(1)`): falsy check is safe since the DTO already rejects empty strings
+
+**Empty body guard:**
+
+If all fields are `undefined`, `.set({})` causes a Drizzle error. Guard against it at the top of the service method with a `BadRequestException`.
+
+**404 after update:**
+
+`.update().returning()` returns an empty array if no rows matched (experiment not found or already deleted). Destructure the first element and throw `NotFoundException` if undefined.
+
+### Drizzle + Postgres Error Wrapping
+
+Drizzle wraps Postgres errors in `DrizzleQueryError`. The original `DatabaseError` is in `error.cause`. Always check `(error as any)?.cause` before accessing `.code`:
+
+```
+error (DrizzleQueryError)
+  └── cause (DatabaseError)
+        └── code: '23505'
+```

@@ -134,4 +134,20 @@ export class ExperimentsService {
       );
     }
   }
+
+  async delete(key: string) {
+    const [result] = await this.databaseService.db
+      .update(experimentsTable)
+      .set({
+        deletedAt: new Date(),
+      })
+      .where(
+        and(eq(experimentsTable.key, key), isNull(experimentsTable.deletedAt)),
+      )
+      .returning();
+
+    if (!result) throw new NotFoundException('No active experiment found');
+
+    return result;
+  }
 }

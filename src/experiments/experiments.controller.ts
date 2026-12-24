@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { ZodValidationPipe } from '../pipes/zod-validation-pipe.js';
 import {
   CreateExperimentDTO,
@@ -48,5 +56,10 @@ export class ExperimentsController {
     dto: ExperimentStatusChangeDTOType,
   ) {
     return await this.experimentsService.statusChange(key, dto);
+  }
+
+  @Delete('/:key')
+  async delete(@Param('key') key: string) {
+    return await this.experimentsService.delete(key);
   }
 }

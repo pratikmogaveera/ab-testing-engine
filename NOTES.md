@@ -331,3 +331,17 @@ The state machine is a plain object constant — no library needed.
 ### DTO Enum
 
 `ExperimentStatusChangeDTO` uses `z.enum(['running', 'paused', 'concluded'])` — `draft` is excluded since you can never transition TO draft. It's only set at creation.
+
+---
+
+## 7. Soft Delete (Phase 3 continued)
+
+### Pattern
+
+Soft delete sets `deletedAt` to `new Date()` instead of removing the row. This preserves historical event data that references experiment and variant IDs.
+
+The where clause must include `isNull(experimentsTable.deletedAt)` — without it, an already-deleted experiment would have its `deletedAt` overwritten with a new timestamp and no 404 would be thrown.
+
+If `.update().returning()` returns an empty array, the experiment either doesn't exist or is already deleted — both cases return `NotFoundException('No active experiment found')`.
+
+All read queries (`get`, `getByKey`, `statusChange`, `update`) also filter by `isNull(deletedAt)` — deleted experiments are invisible to the API.

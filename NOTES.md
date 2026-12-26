@@ -345,3 +345,40 @@ The where clause must include `isNull(experimentsTable.deletedAt)` — without i
 If `.update().returning()` returns an empty array, the experiment either doesn't exist or is already deleted — both cases return `NotFoundException('No active experiment found')`.
 
 All read queries (`get`, `getByKey`, `statusChange`, `update`) also filter by `isNull(deletedAt)` — deleted experiments are invisible to the API.
+
+---
+
+## 8. Event Tracking (Phase 4)
+
+### Track Endpoint
+
+`POST /experiments/:key/track` — appends an event (impression or conversion) to the event log for a specific experiment.
+
+### Validation Steps
+
+Before inserting, the service validates:
+1. Experiment exists and is `running` — events on paused/concluded experiments are rejected with 404
+2. `variantId` belongs to this experiment — prevents cross-experiment event pollution. Fetch experiment with `{ with: { variants: true } }` and check `experiment.variants.some(v => v.id === dto.variantId)`
+
+If variant validation is skipped, a valid UUID from another experiment would pass the FK constraint and corrupt the analytics data.
+
+### DTO
+
+```
+userId    — string, min(1)
+variantId — UUID (z.uuidv4())
+eventType — 'impression' | 'conversion' | 'custom'
+metadata  — record<string, unknown>, optional JSONB
+```
+
+### Event Types
+
+| Type | Meaning |
+|---|---|
+| `impression` | User was shown the variant |
+| `conversion` | User completed the goal action |
+| `custom` | Any other trackable event |
+
+### Append-Only
+
+Events are never updated or deleted — they are an immutable audit log. The results endpoint (Phase 5) aggregates them.

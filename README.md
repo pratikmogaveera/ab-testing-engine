@@ -48,14 +48,18 @@ ab-testing-engine/
 │   │   ├── experiments.module.ts
 │   │   ├── experiments.controller.ts
 │   │   ├── experiments.service.ts
-│   │   └── experiments.dto.ts  — Zod DTOs for create/update
+│   │   └── experiments.dto.ts  — Zod DTOs for create/update/status
 │   ├── assignment/             — deterministic bucketing logic
 │   │   ├── assignment.module.ts
 │   │   ├── assignment.controller.ts
 │   │   └── assignment.service.ts
+│   ├── events/                 — impression + conversion tracking
+│   │   ├── events.module.ts
+│   │   ├── events.controller.ts
+│   │   ├── events.service.ts
+│   │   └── events.dto.ts
 │   ├── lib/
-│   │   └── helpers.ts          — generateHash utility
-│   ├── events/                 — impression + conversion tracking (Phase 4)
+│   │   └── helpers.ts          — generateHash + state machine
 │   └── results/                — conversion rates + significance (Phase 5)
 ├── drizzle/                    — migration files
 ├── drizzle.config.ts           — Drizzle kit config

@@ -126,6 +126,30 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Events",
+      "description": "Append-only event log. Track impressions (user saw the variant) and conversions (user completed the goal action). Validates experiment is running and variantId belongs to the experiment.",
+      "item": [
+        {
+          "name": "Track event",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"variantId\": \"{{variantId}}\",\n  \"eventType\": \"impression\",\n  \"metadata\": {}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/experiments/{{experimentKey}}/track",
+              "host": ["{{baseUrl}}"],
+              "path": ["experiments", "{{experimentKey}}", "track"]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [

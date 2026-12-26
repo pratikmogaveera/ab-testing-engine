@@ -7,7 +7,7 @@ Build a backend A/B testing engine that handles experiment management, determini
 - [x] Phase 1 — Project setup: NestJS scaffold, Drizzle, schema, migrations
 - [x] Phase 2 — Assignment endpoint: deterministic bucketing, two-step hashing
 - [x] Phase 3 — Experiment CRUD + status transitions
-- [ ] Phase 4 — Event tracking: impressions + conversions
+- [x] Phase 4 — Event tracking: impressions + conversions
 - [ ] Phase 5 — Results endpoint: conversion rate per variant
 - [ ] Phase 6 — Redis caching: experiment config on hot path
 - [ ] Phase 7 — Statistical significance: z-test for proportions

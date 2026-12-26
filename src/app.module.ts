@@ -6,6 +6,7 @@ import { envSchema } from './config/env.js';
 import { DatabaseModule } from './db/database.module.js';
 import { AssignmentModule } from './assignment/assignment.module.js';
 import { ExperimentsModule } from './experiments/experiments.module.js';
+import { EventsModule } from './events/events.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -15,6 +16,7 @@ import { ExperimentsModule } from './experiments/experiments.module.js';
     DatabaseModule,
     AssignmentModule,
     ExperimentsModule,
+    EventsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

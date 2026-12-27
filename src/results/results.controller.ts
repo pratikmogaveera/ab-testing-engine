@@ -6,7 +6,7 @@ export class ResultsController {
   constructor(private resultsService: ResultsService) {}
 
   @Get('/:key/results')
-  async result(@Param('key') key: string) {
-    return await this.resultsService.result(key);
+  async getResults(@Param('key') key: string) {
+    return await this.resultsService.getResults(key);
   }
 }

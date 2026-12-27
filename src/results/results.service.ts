@@ -7,7 +7,7 @@ import { eventsTable, experimentsTable, variantsTable } from '../db/schema.js';
 export class ResultsService {
   constructor(private databaseService: DatabaseService) {}
 
-  async result(key: string) {
+  async getResults(key: string) {
     const result = await this.databaseService.db
       .select({
         id: variantsTable.id,
@@ -19,14 +19,9 @@ export class ResultsService {
         custom: sql<number>`COUNT(CASE WHEN ${eventsTable.eventType}='custom' THEN 1 END)::int`,
       })
       .from(experimentsTable)
-      .leftJoin(
-        variantsTable,
-        eq(experimentsTable.id, variantsTable.experimentId),
-      )
+      .leftJoin(variantsTable, eq(experimentsTable.id, variantsTable.experimentId))
       .leftJoin(eventsTable, eq(variantsTable.id, eventsTable.variantId))
-      .where(
-        and(eq(experimentsTable.key, key), isNull(experimentsTable.deletedAt)),
-      )
+      .where(and(eq(experimentsTable.key, key), isNull(experimentsTable.deletedAt)))
       .groupBy(variantsTable.id, experimentsTable.id);
 
     if (!result.length) throw new NotFoundException('Experiment not found');
@@ -34,10 +29,7 @@ export class ResultsService {
     const response = result.map((variant) => {
       return {
         ...variant,
-        conversionRate:
-          variant.impression === 0
-            ? 0
-            : variant.conversion / variant.impression,
+        conversionRate: variant.impression === 0 ? 0 : variant.conversion / variant.impression,
       };
     });
     return response;

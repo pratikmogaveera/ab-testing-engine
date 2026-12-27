@@ -14,10 +14,9 @@ export const CreateExperimentDTO = z.object({
   variants: z
     .array(CreateExperimentVariantDTO)
     .min(2)
-    .refine(
-      (data) => data.reduce((prev, curr) => prev + curr.weight, 0) === 100,
-      { error: 'Variant weights must sum to 100' },
-    ),
+    .refine((data) => data.reduce((prev, curr) => prev + curr.weight, 0) === 100, {
+      error: 'Variant weights must sum to 100',
+    }),
 });
 
 export const UpdateExperimentDTO = z.object({
@@ -31,7 +30,5 @@ export const ExperimentStatusChangeDTO = z.object({
 });
 
 export type CreateExperimentDTOType = z.infer<typeof CreateExperimentDTO>;
-export type ExperimentStatusChangeDTOType = z.infer<
-  typeof ExperimentStatusChangeDTO
->;
+export type ExperimentStatusChangeDTOType = z.infer<typeof ExperimentStatusChangeDTO>;
 export type UpdateExperimentDTOType = z.infer<typeof UpdateExperimentDTO>;

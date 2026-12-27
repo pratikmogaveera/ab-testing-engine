@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq, isNull } from 'drizzle-orm';
 import { DatabaseService } from '../db/database.service.js';
 import { eventsTable, experimentsTable } from '../db/schema.js';
@@ -13,17 +9,16 @@ export class EventsService {
   constructor(private databaseService: DatabaseService) {}
 
   async track(key: string, dto: CreateEventLogType) {
-    const experiment =
-      await this.databaseService.db.query.experimentsTable.findFirst({
-        where: and(
-          eq(experimentsTable.key, key),
-          eq(experimentsTable.status, 'running'),
-          isNull(experimentsTable.deletedAt),
-        ),
-        with: {
-          variants: true,
-        },
-      });
+    const experiment = await this.databaseService.db.query.experimentsTable.findFirst({
+      where: and(
+        eq(experimentsTable.key, key),
+        eq(experimentsTable.status, 'running'),
+        isNull(experimentsTable.deletedAt),
+      ),
+      with: {
+        variants: true,
+      },
+    });
 
     if (!experiment) throw new NotFoundException('Experiment not found');
 

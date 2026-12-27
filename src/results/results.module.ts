@@ -4,6 +4,6 @@ import { ResultsService } from './results.service.js';
 
 @Module({
   controllers: [ResultsController],
-  providers: [ResultsService]
+  providers: [ResultsService],
 })
 export class ResultsModule {}

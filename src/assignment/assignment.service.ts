@@ -13,9 +13,8 @@ import { generateHash } from '../lib/helpers.js';
 export class AssignmentService {
   constructor(private databaseService: DatabaseService) {}
 
-  async experimentAssignment(key: string, userId: string) {
-    if (!userId)
-      throw new BadRequestException('userId query param is required');
+  async assign(key: string, userId: string) {
+    if (!userId) throw new BadRequestException('userId query param is required');
 
     const experimentResult = await this.databaseService.db
       .select()
@@ -53,9 +52,7 @@ export class AssignmentService {
     }
 
     if (!variant)
-      throw new InternalServerErrorException(
-        'Experiment misconfigured: no variant resolved',
-      );
+      throw new InternalServerErrorException('Experiment misconfigured: no variant resolved');
 
     return { enrolled: true, variant };
   }

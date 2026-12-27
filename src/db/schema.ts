@@ -1,12 +1,5 @@
 import { relations } from 'drizzle-orm';
-import {
-  integer,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-  uuid,
-} from 'drizzle-orm/pg-core';
+import { integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const experimentsTable = pgTable('experiments', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -17,9 +10,7 @@ export const experimentsTable = pgTable('experiments', {
     .notNull()
     .default('draft'),
   trafficPercentage: integer('traffic_percentage').notNull().default(100),
-  createdAt: timestamp('created_at', { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true })
     .notNull()
     .defaultNow()
@@ -50,9 +41,7 @@ export const eventsTable = pgTable('events', {
     enum: ['impression', 'conversion', 'custom'],
   }).notNull(),
   metadata: jsonb('metadata'),
-  occurredAt: timestamp('occurred_at', { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 // Relations

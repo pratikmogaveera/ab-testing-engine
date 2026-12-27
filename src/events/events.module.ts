@@ -4,6 +4,6 @@ import { EventsService } from './events.service.js';
 
 @Module({
   controllers: [EventsController],
-  providers: [EventsService]
+  providers: [EventsService],
 })
 export class EventsModule {}

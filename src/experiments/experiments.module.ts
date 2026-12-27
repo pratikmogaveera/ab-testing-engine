@@ -4,6 +4,6 @@ import { ExperimentsService } from './experiments.service.js';
 
 @Module({
   controllers: [ExperimentsController],
-  providers: [ExperimentsService]
+  providers: [ExperimentsService],
 })
 export class ExperimentsModule {}

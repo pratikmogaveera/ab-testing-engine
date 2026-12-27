@@ -4,6 +4,6 @@ import { AssignmentService } from './assignment.service.js';
 
 @Module({
   controllers: [AssignmentController],
-  providers: [AssignmentService]
+  providers: [AssignmentService],
 })
 export class AssignmentModule {}

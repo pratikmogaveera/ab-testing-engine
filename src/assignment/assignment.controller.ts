@@ -6,6 +6,6 @@ export class AssignmentController {
   constructor(private assignmentService: AssignmentService) {}
   @Get('/:key/assign')
   async assign(@Param('key') key: string, @Query('userId') userId: string) {
-    return this.assignmentService.experimentAssignment(key, userId);
+    return this.assignmentService.assign(key, userId);
   }
 }

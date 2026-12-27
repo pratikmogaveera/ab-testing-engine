@@ -150,6 +150,25 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Results",
+      "description": "Aggregated conversion stats per variant. Returns impressions, conversions, and conversionRate for each variant. Works for any non-deleted experiment regardless of status.",
+      "item": [
+        {
+          "name": "Get experiment results",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/experiments/{{experimentKey}}/results",
+              "host": ["{{baseUrl}}"],
+              "path": ["experiments", "{{experimentKey}}", "results"]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [

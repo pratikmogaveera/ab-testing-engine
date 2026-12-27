@@ -29,14 +29,10 @@ export class ExperimentsService {
   }
 
   async getByKey(key: string) {
-    const experiment =
-      await this.databaseService.db.query.experimentsTable.findFirst({
-        with: { variants: true },
-        where: and(
-          eq(experimentsTable.key, key),
-          isNull(experimentsTable.deletedAt),
-        ),
-      });
+    const experiment = await this.databaseService.db.query.experimentsTable.findFirst({
+      with: { variants: true },
+      where: and(eq(experimentsTable.key, key), isNull(experimentsTable.deletedAt)),
+    });
 
     if (!experiment) throw new NotFoundException('Experiment not found');
     return experiment;
@@ -72,9 +68,7 @@ export class ExperimentsService {
     } catch (error) {
       const cause = (error as any)?.cause;
       if (cause instanceof DatabaseError && cause.code === '23505') {
-        throw new ConflictException(
-          `Experiment key '${dto.key}' already exists`,
-        );
+        throw new ConflictException(`Experiment key '${dto.key}' already exists`);
       }
       throw error;
     }
@@ -93,9 +87,7 @@ export class ExperimentsService {
           trafficPercentage: dto.trafficPercentage,
         }),
       })
-      .where(
-        and(isNull(experimentsTable.deletedAt), eq(experimentsTable.key, key)),
-      )
+      .where(and(isNull(experimentsTable.deletedAt), eq(experimentsTable.key, key)))
       .returning();
 
     if (!result) throw new NotFoundException('Experiment not found');
@@ -103,22 +95,14 @@ export class ExperimentsService {
     return result;
   }
 
-  async statusChange(key: string, dto: ExperimentStatusChangeDTOType) {
-    const experiment =
-      await this.databaseService.db.query.experimentsTable.findFirst({
-        where: and(
-          eq(experimentsTable.key, key),
-          isNull(experimentsTable.deletedAt),
-        ),
-      });
+  async changeStatus(key: string, dto: ExperimentStatusChangeDTOType) {
+    const experiment = await this.databaseService.db.query.experimentsTable.findFirst({
+      where: and(eq(experimentsTable.key, key), isNull(experimentsTable.deletedAt)),
+    });
 
     if (!experiment) throw new NotFoundException('Experiment not found');
 
-    if (
-      EXPERIMENT_STATUS_STATE_MACHINE_MASTER[experiment.status].includes(
-        dto.status,
-      )
-    ) {
+    if (EXPERIMENT_STATUS_STATE_MACHINE_MASTER[experiment.status].includes(dto.status)) {
       const [result] = await this.databaseService.db
         .update(experimentsTable)
         .set({
@@ -141,9 +125,7 @@ export class ExperimentsService {
       .set({
         deletedAt: new Date(),
       })
-      .where(
-        and(eq(experimentsTable.key, key), isNull(experimentsTable.deletedAt)),
-      )
+      .where(and(eq(experimentsTable.key, key), isNull(experimentsTable.deletedAt)))
       .returning();
 
     if (!result) throw new NotFoundException('No active experiment found');

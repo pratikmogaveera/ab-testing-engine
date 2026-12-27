@@ -12,10 +12,7 @@ export class DatabaseService implements OnModuleInit {
   public db!: ReturnType<typeof drizzle<typeof schema>>;
 
   onModuleInit() {
-    this.db = drizzle(
-      this.config.get<Env['DATABASE_URL']>('DATABASE_URL') || '',
-      { schema },
-    );
+    this.db = drizzle(this.config.get<Env['DATABASE_URL']>('DATABASE_URL') || '', { schema });
     this.logger.log('Postgres Database connected');
   }
 }

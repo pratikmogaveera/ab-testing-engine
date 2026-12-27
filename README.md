@@ -58,9 +58,12 @@ ab-testing-engine/
 │   │   ├── events.controller.ts
 │   │   ├── events.service.ts
 │   │   └── events.dto.ts
-│   ├── lib/
-│   │   └── helpers.ts          — generateHash + state machine
-│   └── results/                — conversion rates + significance (Phase 5)
+│   ├── results/                — aggregated conversion stats per variant
+│   │   ├── results.module.ts
+│   │   ├── results.controller.ts
+│   │   └── results.service.ts
+│   └── lib/
+│       └── helpers.ts          — generateHash + state machine
 ├── drizzle/                    — migration files
 ├── drizzle.config.ts           — Drizzle kit config
 ├── .env.example                — environment variable template

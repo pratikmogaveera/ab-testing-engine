@@ -382,3 +382,69 @@ metadata  — record<string, unknown>, optional JSONB
 ### Append-Only
 
 Events are never updated or deleted — they are an immutable audit log. The results endpoint (Phase 5) aggregates them.
+
+---
+
+## 9. Results Endpoint (Phase 5)
+
+### Goal
+
+`GET /experiments/:key/results` — returns per-variant aggregated stats: impressions, conversions, and conversion rate. Works for any non-deleted experiment (not just `running`) — you need results for concluded experiments too.
+
+### SQL Aggregation with GROUP BY
+
+`GROUP BY` splits rows into groups — one per variant. Without it, aggregate functions like `COUNT` operate over the entire result set and return a single row. With `GROUP BY variant_id`, each `COUNT` runs independently per group.
+
+### LEFT JOIN for Zero-Event Variants
+
+A plain `INNER JOIN` between `variants` and `events` drops variants with no events. `LEFT JOIN` keeps all variants and fills event columns with `NULL` when no match exists. This matters for experiments that just started — a variant with no traffic yet should still appear in results with counts of 0.
+
+Join chain: `experiments → variants → events`
+
+The events join must be on `variant_id`, not `experiment_id`. Joining events to the experiment (not the variant) causes all events for the whole experiment to appear on every variant row before `GROUP BY` runs — every variant ends up with the same total count.
+
+### Conditional COUNT Pattern
+
+Two counts from one table in a single query:
+
+```sql
+COUNT(CASE WHEN event_type = 'impression' THEN 1 END)::int
+COUNT(CASE WHEN event_type = 'conversion' THEN 1 END)::int
+```
+
+`CASE WHEN` returns `1` on match, `NULL` otherwise. `COUNT` ignores `NULL`s. `::int` casts Postgres's `bigint` output to a regular integer — without it, the value comes back as a string.
+
+In Drizzle, use the `sql` template literal since conditional COUNT is not a built-in function:
+
+```ts
+sql<number>`COUNT(CASE WHEN ${eventsTable.eventType}='impression' THEN 1 END)::int`
+```
+
+### Conversion Rate
+
+`conversionRate = conversions / impressions`
+
+The denominator is impressions — not total events, not (impressions + conversions). Conversion rate answers: "of the users who *saw* this variant, how many converted?"
+
+Edge case: `impression === 0` → return `0` instead of dividing. `0 / 0 = NaN` in JavaScript, which serializes to `null` in JSON. Guard it explicitly:
+
+```ts
+variant.impression === 0 ? 0 : variant.conversion / variant.impression
+```
+
+### 404 from an Aggregation Query
+
+Unlike `findFirst`, an aggregation query always returns an array — even when no rows match. An empty array `[]` means the experiment doesn't exist. Check `.length` after the query:
+
+```ts
+if (!result.length) throw new NotFoundException('Experiment not found');
+```
+
+### Module Organization
+
+Results (read/analytics) belongs in its own `ResultsModule`, separate from `EventsModule` (write/tracking). Mixing them turns `events.service.ts` into a file that handles both ingestion and aggregation — different responsibilities that grow independently (Phase 7 adds statistical significance on top of results).
+
+| Module | Responsibility |
+|---|---|
+| `EventsModule` | Append event logs — write path |
+| `ResultsModule` | Aggregate and report — read/analytics path |

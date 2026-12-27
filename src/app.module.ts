@@ -7,6 +7,7 @@ import { DatabaseModule } from './db/database.module.js';
 import { AssignmentModule } from './assignment/assignment.module.js';
 import { ExperimentsModule } from './experiments/experiments.module.js';
 import { EventsModule } from './events/events.module.js';
+import { ResultsModule } from './results/results.module.js';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -17,6 +18,7 @@ import { EventsModule } from './events/events.module.js';
     AssignmentModule,
     ExperimentsModule,
     EventsModule,
+    ResultsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

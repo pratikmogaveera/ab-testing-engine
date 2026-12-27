@@ -3,10 +3,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { DatabaseService } from '../db/database.service.js';
-import { type CreateEventLogType } from './events.dto.js';
-import { eventsTable, experimentsTable } from '../db/schema.js';
 import { and, eq, isNull } from 'drizzle-orm';
+import { DatabaseService } from '../db/database.service.js';
+import { eventsTable, experimentsTable } from '../db/schema.js';
+import { type CreateEventLogType } from './events.dto.js';
 
 @Injectable()
 export class EventsService {

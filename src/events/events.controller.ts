@@ -6,6 +6,7 @@ import { EventsService } from './events.service.js';
 @Controller('experiments')
 export class EventsController {
   constructor(private eventsService: EventsService) {}
+
   @Post('/:key/track')
   async track(
     @Param('key') key: string,
